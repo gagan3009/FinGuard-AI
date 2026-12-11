@@ -1,0 +1,64 @@
+# Azure profile for the FinGuard AI container image. Every adapter is the Azure kind.
+#
+# Status: the adapters were written and tested against fakes. This profile has never been run
+# against live Azure services, and the infrastructure that supplies its settings has never been
+# deployed to any subscription (infra/main.bicep compiles with az bicep build and nothing more).
+#
+# The azure section stays empty on purpose. The container app supplies each setting as a
+# FINGUARD_AZURE_<SETTING> environment variable (for example FINGUARD_AZURE_COSMOS_ENDPOINT),
+# which load_profile applies over this file. A profile that selects an Azure adapter without its
+# settings is refused, so a missing variable stops the app at startup instead of at the first
+# request. infra/modules/container-app.bicep sets the variables; docs/deployment/azure-deployment.md
+# lists them.
+#
+# Credentials are not part of the profile. The app authenticates to every Azure service with the
+# user-assigned managed identity (AZURE_CLIENT_ID selects it). The Application Insights
+# connection string arrives in the environment variable that
+# azure.app_insights_connection_string_env names, never in this file.
+client: reference
+# Not dev, so the mock identity, the dev-token endpoints and the verbose /health are refused or
+# off. Not prod either: this is a synthetic-data proof of concept.
+environment: sandbox
+
+data:
+  mode: synthetic
+  # Not read with the fabric_lakehouse source. Only `finguard eval run` reads it, and the image
+  # does not contain the dataset.
+  path: data/synthetic/standard
+
+adapters:
+  source: fabric_lakehouse
+  signals: azure_ml
+  graph: fabric_graph
+  knowledge: azure_ai_search
+  model: foundry
+  orchestrator: foundry_agent_service
+  case_store: cosmos
+  identity: entra
+  audit: log_analytics
+  telemetry: azure_monitor
+
+playbook:
+  path: playbooks/money-mule.yaml
+  require_approved: true
+  verify_integrity: true
+
+policy_packs:
+  - packs/policy/neutral
+
+thresholds: configs/thresholds.yaml
+
+controls:
+  audit_enabled: true
+  human_gate_required: true
+  # The synthetic-first guard stays on: the source must declare itself synthetic.
+  data_guard: true
+
+# None of these paths is used by the Azure adapters. They are kept so the profile is complete
+# and an evaluation run still has somewhere to write; there is no local model in the image.
+paths:
+  audit_log: data/runtime/audit.jsonl
+  case_db: data/runtime/cases.sqlite3
+  model_dir: null
+
+azure: {}

@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: uv sync --all-groups --extra azure
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Test
+        run: uv run pytest -m "not llm" --cov --cov-report=term-missing
+      - name: Prepare demo data and risk model
+        run: uv run finguard demo
+      - name: Data guard on committed files
+        run: uv run finguard guard-check configs packs playbooks docs README.md
+      - name: Scorecard against the deterministic baseline
+        run: uv run finguard eval run --shifted-data data/synthetic/shifted --out artifacts --strict
+      - name: Upload scorecard
+        uses: actions/upload-artifact@v4
+        with:
+          name: scorecard
+          path: artifacts/scorecard.*
+
+  ui:
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('ui/package.json') != '' }}
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  infra:
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('infra/main.bicep') != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile templates
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan history for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - name: Install runtime dependencies
+        run: uv sync --no-dev
+      - name: Audit dependencies for known vulnerabilities
+        run: |
+          uv export --no-dev --no-hashes --format requirements-txt > requirements.txt
+          uvx pip-audit --requirement requirements.txt --disable-pip
+      - name: Check licences
+        run: >-
+          uvx --from pip-licenses pip-licenses --python .venv/bin/python --partial-match
+          --fail-on "GNU General Public;GNU Affero"
+      - name: Generate SBOM
+        run: uvx --from cyclonedx-bom cyclonedx-py environment .venv --of JSON -o sbom.cdx.json
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json

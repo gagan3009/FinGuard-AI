@@ -1,0 +1,10 @@
+pack_id: overlay-example
+version: 0.1.0
+kind: overlay
+extends: neutral@1.0.0
+jurisdiction: example
+description: >-
+  Example overlay that shows how a jurisdiction pack replaces a passage and adds a new one.
+  It contains no real regulatory content and must not be used for production decisions.
+docs:
+  - docs/POL-ESC-001.md

@@ -1,0 +1,15 @@
+pack_id: neutral
+version: 1.0.0
+kind: base
+jurisdiction: neutral
+description: >-
+  Jurisdiction-neutral synthetic policy and typology pack for money-mule investigations.
+  Original text. Aligned in spirit with public financial-crime guidance and the Wolfsberg
+  Group principles for AI in financial crime compliance. Not legal advice.
+docs:
+  - docs/TYP-MM-001.md
+  - docs/TYP-MM-002.md
+  - docs/POL-ESC-001.md
+  - docs/POL-EVD-001.md
+  - docs/POL-AI-001.md
+  - docs/POL-DISP-001.md

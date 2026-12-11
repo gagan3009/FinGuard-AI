@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# Azure Developer CLI project for FinGuard AI.
+# Status: not run. The Bicep compiles with az bicep build; nothing has been provisioned or
+# deployed to any subscription, and `azd` has not been run against this file.
+name: finguard-ai
+metadata:
+  template: finguard-ai@0.1.0
+infra:
+  provider: bicep
+  path: infra
+  module: main
+services:
+  app:
+    project: .
+    host: containerapp
+    language: python
+    docker:
+      path: ./docker/Dockerfile
+      context: .
+      remoteBuild: true

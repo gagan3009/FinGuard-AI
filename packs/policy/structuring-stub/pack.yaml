@@ -1,0 +1,11 @@
+pack_id: structuring-stub
+version: 0.1.0
+kind: base
+jurisdiction: neutral
+description: >-
+  Stub typology and policy pack for structuring-like activity. It exists to show that a second
+  typology needs only a playbook and a policy pack, with no change to the core. Original text,
+  jurisdiction-neutral, not legal advice. A subject-matter expert must review it before real use.
+docs:
+  - docs/TYP-ST-001.md
+  - docs/POL-ESC-002.md

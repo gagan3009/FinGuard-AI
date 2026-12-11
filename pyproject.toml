@@ -1,0 +1,91 @@
+[project]
+name = "finguard"
+version = "0.1.0"
+description = "FinGuard AI: reusable BFSI accelerator that turns financial-crime alerts into evidence-backed, analyst-validated cases."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = [
+    "agent-framework-core>=1.26.0",
+    "click>=8.5.1",
+    "deltalake>=1.7.0",
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "networkx>=3.6.1",
+    "numpy>=2.4.6",
+    "opentelemetry-api>=1.45.2",
+    "opentelemetry-sdk>=1.45.2",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.7",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
+    "shap>=0.51.0",
+    "uvicorn>=0.55.0",
+]
+
+[project.optional-dependencies]
+azure = [
+    "agent-framework-foundry>=1.16.2",
+    "azure-cosmos>=4.17.1",
+    "azure-identity>=1.27.1",
+    "azure-monitor-ingestion>=1.1.0",
+    "azure-monitor-opentelemetry>=1.8.12",
+    "azure-monitor-query>=2.0.0",
+    "azure-search-documents>=12.1.0",
+    "azure-storage-file-datalake>=12.26.1",
+    "pyjwt[crypto]>=2.10.0",
+]
+
+[project.scripts]
+finguard = "finguard.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "ipywidgets>=8.1.9",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.17.6",
+    "tqdm>=4.70.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PT", "PTH", "RUF", "S", "T20"]
+ignore = [
+    "E501",   # the formatter wraps code; long string literals are acceptable
+    "S311",   # random is used for synthetic data generation only
+    "RUF012", # pydantic models declare mutable class defaults safely
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PT011"]
+"src/finguard/synthetic/generator.py" = ["SIM905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+markers = [
+    "contract: adapter contract tests shared by local and Azure adapters",
+    "e2e: end-to-end tests that drive an alert to an audited decision",
+    "llm: tests that exercise a language model provider",
+    "slow: tests that train models or generate large datasets",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore:Using .httpx. with .starlette.testclient. is deprecated",
+]
+
+[tool.coverage.run]
+source = ["finguard"]
+branch = true

@@ -1,0 +1,111 @@
+id: structuring-review
+version: 0.1.0
+typology: structuring
+title: Structuring-like activity review (stub)
+description: >-
+  Stub playbook that shows a second typology needs only a playbook and a policy pack. It uses
+  the same read-only tools with a narrower allow-list (no graph tools) and its own criteria.
+approval:
+  status: approved
+  approved_by: synthetic-placeholder (replace with an accountable AML SME at the Align gate)
+  approved_at: "2026-12-08"
+  note: >-
+    Placeholder approval for the synthetic stub. A real subject-matter expert approval is
+    required before any non-synthetic use.
+allowed_tools:
+  - get_alert_context
+  - get_customer_profile
+  - summarize_transactions
+  - run_signal_checks
+  - retrieve_policy
+  - get_policy_passage
+max_tool_calls: 20
+steps:
+  - id: alert
+    tool: get_alert_context
+    args: { alert_id: $alert_id }
+    description: Fetch the alert and its account.
+  - id: customer
+    tool: get_customer_profile
+    args: { account_id: $account_id }
+    description: Fetch the minimised customer profile.
+  - id: transactions
+    tool: summarize_transactions
+    args: { account_id: $account_id }
+    description: Summarise activity and pass-through.
+  - id: signals
+    tool: run_signal_checks
+    args: { account_id: $account_id }
+    description: Run the validated rules and the risk model.
+  - id: policy_amounts
+    tool: retrieve_policy
+    args: { query: repeated amounts just below a review threshold, k: 2, doc_types: [typology] }
+    description: Retrieve typology guidance on near-threshold amounts.
+  - id: policy_velocity
+    tool: retrieve_policy
+    args: { query: new account inflow far above declared income, k: 2, doc_types: [typology] }
+    description: Retrieve typology guidance on inflow velocity.
+  - id: policy_mitigating
+    tool: retrieve_policy
+    args:
+      query: regular cadence payroll rent instalment payments weigh against structuring
+      k: 1
+      doc_types: [typology]
+    description: Retrieve mitigating context guidance.
+  - id: criterion_c1
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-002#C1" }
+  - id: criterion_c2
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-002#C2" }
+  - id: criterion_c3
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-002#C3" }
+  - id: decision_rule
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-002#D1" }
+  - id: advisory
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-002#D2" }
+sections:
+  - key: account_overview
+    title: Account and customer context
+    guidance: Summarise the alert, the account and the minimised customer profile.
+  - key: activity
+    title: Transaction activity
+    guidance: Report inflows, outflows, pass-through and the largest payee.
+  - key: risk_indicators
+    title: Risk indicators
+    guidance: Report triggered signals with their scores and reason codes.
+  - key: policy_alignment
+    title: Policy and typology alignment
+    guidance: Quote the guidance that explains why each indicator matters.
+  - key: mitigating_factors
+    title: Mitigating factors and limits
+    guidance: Report indicators that did not trigger, legitimate explanations and limits.
+  - key: recommendation
+    title: Recommendation for analyst review
+    guidance: State the recommendation computed by the policy rule engine.
+criteria:
+  - id: C1
+    description: Near-threshold amounts indicator is triggered
+    passage_id: "POL-ESC-002#C1"
+    when: { signal: RULE_STRUCTURING_LIKE_AMOUNTS, triggered: true }
+  - id: C2
+    description: New-account inflow velocity indicator is triggered
+    passage_id: "POL-ESC-002#C2"
+    when: { signal: RULE_NEW_ACCOUNT_INFLOW_VELOCITY, triggered: true }
+  - id: C3
+    description: Rapid pass-through indicator is triggered
+    passage_id: "POL-ESC-002#C3"
+    when: { signal: RULE_RAPID_PASS_THROUGH, triggered: true }
+decision_rule:
+  escalate_if_met_at_least: 2
+  close_if_met_at_most: 0
+  passage_id: "POL-ESC-002#D1"
+policy_map:
+  RULE_STRUCTURING_LIKE_AMOUNTS: "TYP-ST-001#C1"
+  RULE_NEW_ACCOUNT_INFLOW_VELOCITY: "TYP-ST-001#C2"
+  RULE_RAPID_PASS_THROUGH: "TYP-ST-001#C3"
+  mitigating: "TYP-ST-001#S2"
+integrity_sha256: b0c0e550ee77e71af331cee0aa0138f2a9dc7340242f1e56ef5cfc6e00993e5d

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "tags": {
+      "value": {
+        "azd-env-name": "${AZURE_ENV_NAME}"
+      }
+    },
+    "environment": {
+      "value": "${FINGUARD_ENVIRONMENT=sandbox}"
+    },
+    "publicNetworkAccess": {
+      "value": "${FINGUARD_PUBLIC_NETWORK_ACCESS=Enabled}"
+    },
+    "ingressAllowedCidrs": {
+      "value": []
+    },
+    "foundryEndpoint": {
+      "value": "${FINGUARD_FOUNDRY_ENDPOINT=}"
+    },
+    "foundryModelDeployment": {
+      "value": "${FINGUARD_FOUNDRY_MODEL_DEPLOYMENT=}"
+    },
+    "fabricWorkspaceId": {
+      "value": "${FINGUARD_FABRIC_WORKSPACE_ID=}"
+    },
+    "fabricLakehouseId": {
+      "value": "${FINGUARD_FABRIC_LAKEHOUSE_ID=}"
+    },
+    "fabricGraphId": {
+      "value": "${FINGUARD_FABRIC_GRAPH_ID=}"
+    },
+    "mlScoringUri": {
+      "value": "${FINGUARD_ML_SCORING_URI=}"
+    },
+    "mlDeployment": {
+      "value": "${FINGUARD_ML_DEPLOYMENT=}"
+    },
+    "foundryAccountResourceId": {
+      "value": "${FINGUARD_FOUNDRY_ACCOUNT_RESOURCE_ID=}"
+    },
+    "mlEndpointResourceId": {
+      "value": "${FINGUARD_ML_ENDPOINT_RESOURCE_ID=}"
+    },
+    "profileFile": {
+      "value": "${FINGUARD_PROFILE_FILE=configs/azure-core.yaml}"
+    },
+    "deploySearch": {
+      "value": "${FINGUARD_DEPLOY_SEARCH=false}"
+    },
+    "entraAudience": {
+      "value": "${FINGUARD_ENTRA_AUDIENCE}"
+    },
+    "appExists": {
+      "value": "${SERVICE_APP_RESOURCE_EXISTS=false}"
+    }
+  }
+}

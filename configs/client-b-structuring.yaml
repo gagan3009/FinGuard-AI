@@ -1,0 +1,38 @@
+# Second client profile. It reuses every core component and swaps only the playbook and the
+# policy pack, which is all a new typology should need.
+client: client-b
+environment: dev
+
+data:
+  mode: synthetic
+  path: data/synthetic/standard
+
+adapters:
+  source: local_lakehouse
+  signals: local_rules_ml
+  graph: networkx
+  knowledge: local_bm25
+  model: deterministic
+  orchestrator: scripted
+  case_store: sqlite
+  identity: mock
+  audit: hashchain
+  telemetry: otel_memory
+
+playbook:
+  path: playbooks/structuring-review.yaml
+  require_approved: true
+  verify_integrity: true
+
+policy_packs:
+  - packs/policy/structuring-stub
+
+controls:
+  audit_enabled: true
+  human_gate_required: true
+  data_guard: true
+
+paths:
+  audit_log: data/runtime/client-b/audit.jsonl
+  case_db: data/runtime/client-b/cases.sqlite3
+  model_dir: data/models/mule_risk

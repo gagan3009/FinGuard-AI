@@ -1,0 +1,49 @@
+# Keep the build context to what docker/Dockerfile copies. Nothing local, generated or secret
+# belongs in the image.
+
+# Version control, editor and tool state
+.git
+.github
+.azure
+.vscode
+.idea
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Python environments and build output
+.venv
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+build
+dist
+wheels
+uv.lock
+
+# UI dependencies and output (the image builds its own)
+**/node_modules
+ui/dist
+ui/test-results
+ui/playwright-report
+**/*.tsbuildinfo
+
+# Generated runtime data: synthetic datasets, trained models, case store, audit log, scorecards
+data
+artifacts
+**/*.sqlite3
+**/*.db
+**/*.log
+
+# Not needed at run time
+tests
+docs
+infra
+scripts
+
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key

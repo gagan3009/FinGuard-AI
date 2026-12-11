@@ -1,0 +1,48 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Lock file: generated through an internal mirror during bootstrap (see README)
+uv.lock
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Generated runtime artifacts (synthetic data, models, case store, audit log, scorecards)
+data/
+artifacts/
+*.db
+*.sqlite3
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# UI
+ui/node_modules/
+ui/dist/
+ui/test-results/
+ui/playwright-report/
+
+# Azure Developer CLI
+.azure/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

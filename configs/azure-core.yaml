@@ -1,0 +1,60 @@
+# Phase 1 Azure profile: the platform services are Azure, the data plane is still local.
+#
+# Status: never run against live Azure services. The adapters it selects were written and tested
+# against fakes, and the infrastructure that supplies its settings has not been deployed.
+#
+# What is Azure here: the case store (Cosmos DB), identity (Microsoft Entra ID), the audit log
+# (Log Analytics) and telemetry (Application Insights). The container app reaches each of them
+# with a user-assigned managed identity.
+#
+# What is not: the source data, the risk model, the relationship graph and the policy search run
+# inside the container from the synthetic dataset and model that the image build bakes in, and the
+# narrative is the deterministic template with the scripted playbook. That keeps phase 1 free of
+# Microsoft Fabric, Azure Machine Learning, Azure AI Search and a Foundry model deployment, none of
+# which the first deployment needs. configs/azure.yaml moves each of them to Azure in later
+# phases.
+#
+# The azure section stays empty on purpose. The container app supplies each setting as a
+# FINGUARD_AZURE_<SETTING> environment variable, which load_profile applies over this file.
+client: reference
+environment: sandbox
+
+data:
+  mode: synthetic
+  path: data/synthetic/standard
+
+adapters:
+  source: local_lakehouse
+  signals: local_rules_ml
+  graph: networkx
+  knowledge: local_bm25
+  model: deterministic
+  orchestrator: scripted
+  case_store: cosmos
+  identity: entra
+  audit: log_analytics
+  telemetry: azure_monitor
+
+playbook:
+  path: playbooks/money-mule.yaml
+  require_approved: true
+  verify_integrity: true
+
+policy_packs:
+  - packs/policy/neutral
+
+thresholds: configs/thresholds.yaml
+
+controls:
+  audit_enabled: true
+  human_gate_required: true
+  data_guard: true
+
+# The local adapters read the baked-in dataset and model. The case store and the audit log are
+# Azure services, so no runtime path is written to.
+paths:
+  audit_log: data/runtime/audit.jsonl
+  case_db: data/runtime/cases.sqlite3
+  model_dir: data/models/mule_risk
+
+azure: {}

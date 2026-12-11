@@ -1,0 +1,170 @@
+id: money-mule-investigation
+version: 1.0.0
+typology: money_mule
+title: Money mule account investigation
+description: >-
+  Approved playbook that assembles evidence for a suspected money-mule alert: alert and
+  customer context, activity, validated risk signals, relationship graph, policy guidance and
+  a deterministic escalation recommendation. Read-only tools only.
+approval:
+  status: approved
+  approved_by: synthetic-placeholder (replace with an accountable AML SME at the Align gate)
+  approved_at: "2026-12-08"
+  note: >-
+    Placeholder approval for the synthetic proof of concept. A real subject-matter expert
+    approval is required before any non-synthetic use.
+allowed_tools:
+  - get_alert_context
+  - get_customer_profile
+  - summarize_transactions
+  - get_device_links
+  - run_signal_checks
+  - get_graph_neighborhood
+  - get_shared_attributes
+  - trace_fund_flows
+  - get_community_metrics
+  - retrieve_policy
+  - get_policy_passage
+max_tool_calls: 32
+steps:
+  - id: alert
+    tool: get_alert_context
+    args: { alert_id: $alert_id }
+    description: Fetch the alert and its account.
+  - id: customer
+    tool: get_customer_profile
+    args: { account_id: $account_id }
+    description: Fetch the minimised customer profile.
+  - id: transactions
+    tool: summarize_transactions
+    args: { account_id: $account_id }
+    description: Summarise activity and pass-through.
+  - id: devices
+    tool: get_device_links
+    args: { account_id: $account_id }
+    description: List devices and how widely they are shared.
+  - id: signals
+    tool: run_signal_checks
+    args: { account_id: $account_id }
+    description: Run validated rules and the risk model.
+  - id: neighborhood
+    tool: get_graph_neighborhood
+    args: { account_id: $account_id, hops: 2 }
+    description: Fetch the relationship neighbourhood for the case workspace.
+  - id: shared
+    tool: get_shared_attributes
+    args: { account_id: $account_id }
+    description: Find devices and payees shared with other accounts.
+  - id: flows
+    tool: trace_fund_flows
+    args: { account_id: $account_id, max_hops: 3 }
+    description: Trace material onward fund flows.
+  - id: community
+    tool: get_community_metrics
+    args: { account_id: $account_id }
+    description: Describe the linked community and any opening burst.
+  - id: policy_pass_through
+    tool: retrieve_policy
+    args: { query: rapid pass-through of funds after inflow, k: 2, doc_types: [typology] }
+    description: Retrieve typology guidance on pass-through.
+  - id: policy_velocity
+    tool: retrieve_policy
+    args: { query: new account inflow far above declared income, k: 2, doc_types: [typology] }
+    description: Retrieve typology guidance on inflow velocity.
+  - id: policy_infrastructure
+    tool: retrieve_policy
+    args:
+      query: devices shared across accounts opened within a short period
+      k: 2
+      doc_types: [typology]
+    description: Retrieve typology guidance on shared infrastructure.
+  - id: policy_payees
+    tool: retrieve_policy
+    args:
+      query: payments concentrated on one collector payee that other new accounts also pay
+      k: 2
+      doc_types: [typology]
+    description: Retrieve typology guidance on collector payees.
+  - id: policy_network
+    tool: retrieve_policy
+    args: { query: linked community account opening burst, k: 2, doc_types: [typology] }
+    description: Retrieve typology guidance on network indicators.
+  - id: policy_mitigating
+    tool: retrieve_policy
+    args:
+      query: legitimate patterns that resemble mule behaviour students gig workers households
+      k: 1
+      doc_types: [typology]
+    description: Retrieve mitigating context guidance.
+  - id: criterion_c1
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-001#C1" }
+  - id: criterion_c2
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-001#C2" }
+  - id: criterion_c3
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-001#C3" }
+  - id: criterion_c4
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-001#C4" }
+  - id: decision_rule
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-001#D1" }
+  - id: advisory
+    tool: get_policy_passage
+    args: { passage_id: "POL-ESC-001#D2" }
+sections:
+  - key: account_overview
+    title: Account and customer context
+    guidance: Summarise the alert, the account and the minimised customer profile.
+  - key: activity
+    title: Transaction activity
+    guidance: Report inflows, outflows, pass-through and the largest payee.
+  - key: risk_indicators
+    title: Risk indicators
+    guidance: Report triggered signals with their scores and reason codes.
+  - key: network_context
+    title: Network and relationship context
+    guidance: Report shared devices, shared payees, fund-flow paths and community metrics.
+  - key: policy_alignment
+    title: Policy and typology alignment
+    guidance: Quote the guidance that explains why each indicator matters.
+  - key: mitigating_factors
+    title: Mitigating factors and limits
+    guidance: Report indicators that did not trigger, legitimate explanations and limits.
+  - key: recommendation
+    title: Recommendation for analyst review
+    guidance: State the recommendation computed by the policy rule engine.
+criteria:
+  - id: C1
+    description: Rapid pass-through indicator is triggered
+    passage_id: "POL-ESC-001#C1"
+    when: { signal: RULE_RAPID_PASS_THROUGH, triggered: true }
+  - id: C2
+    description: Risk model score meets the decision threshold
+    passage_id: "POL-ESC-001#C2"
+    when: { signal: MODEL_MULE_RISK, min_score: 0.5 }
+  - id: C3
+    description: Devices are shared with nearby-opened accounts
+    passage_id: "POL-ESC-001#C3"
+    when: { graph: shared_device, min_linked_accounts: 2, min_opened_within_30d: 1 }
+  - id: C4
+    description: Account belongs to a linked community with an opening burst
+    passage_id: "POL-ESC-001#C4"
+    when: { graph: community, min_size: 4, min_burst_share: 0.51 }
+decision_rule:
+  escalate_if_met_at_least: 3
+  close_if_met_at_most: 1
+  passage_id: "POL-ESC-001#D1"
+policy_map:
+  RULE_RAPID_PASS_THROUGH: "TYP-MM-001#C1"
+  RULE_NEW_ACCOUNT_INFLOW_VELOCITY: "TYP-MM-001#C2"
+  RULE_SHARED_DEVICE_ACCOUNTS: "TYP-MM-001#C3"
+  RULE_SHARED_BENEFICIARY_CONCENTRATION: "TYP-MM-001#C4"
+  RULE_STRUCTURING_LIKE_AMOUNTS: "TYP-MM-001#C5"
+  opening_burst: "TYP-MM-002#N1"
+  shared_device: "TYP-MM-002#N2"
+  shared_beneficiary: "TYP-MM-002#N3"
+  mitigating: "TYP-MM-001#S2"
+integrity_sha256: 09552f75e1f349f2d0a422a0761ed5cc7957eb04d784701a6f64489a214298d1
