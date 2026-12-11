@@ -34,7 +34,7 @@ azure = [
     "azure-monitor-query>=2.0.0",
     "azure-search-documents>=12.1.0",
     "azure-storage-file-datalake>=12.26.1",
-    "pyjwt[crypto]>=2.10.0",
+    "pyjwt[crypto]>=2.15.1",
 ]
 
 [project.scripts]
